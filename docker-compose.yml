@@ -1,0 +1,12 @@
+services:
+  pk-server:
+    build: .
+    container_name: portal-knight-server
+    restart: unless-stopped
+    ports:
+      - "16365:16365/udp"
+    volumes:
+      - ./server_files:/server
+      - ./savedata:/server/savedata
+    environment:
+      - WINEDEBUG=-all
