@@ -12,23 +12,30 @@ RUN dpkg --add-architecture i386 && \
     xvfb \
     winetricks \
     ca-certificates \
+    libntlm0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Set up Wine prefix and install VC++ 2015 runtimes
+# Create a non-root user
+RUN useradd -u 1000 -m pkserver && \
+    mkdir -p /wine /server /server/savedata && \
+    chown -R pkserver:pkserver /wine /server
+
+# Set up Wine environment
 ENV WINEPREFIX=/wine
 ENV WINEARCH=win64
-RUN mkdir -p /wine && \
-    xvfb-run winetricks -q vcrun2015
+ENV HOME=/home/pkserver
+
+USER pkserver
+
+# Install VC++ 2015 runtimes as the non-root user
+RUN xvfb-run winetricks -q vcrun2015
 
 # Set up working directory
 WORKDIR /server
-
-# Create a volume for save data
-VOLUME /server/savedata
 
 # Expose the default Portal Knight port
 EXPOSE 16365/udp
 
 # Command to run the server
-CMD ["xvfb-run", "-a", "wine64", "pk_dedicated_server.exe"]
+CMD ["wine64", "pk_dedicated_server.exe"]
 
